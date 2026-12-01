@@ -210,7 +210,7 @@ class PEARL:
 
             # correct terminal adjoint in the tape
             if not self.terminated:    
-                self.state_buf[-1].register_hook(lambda g, adj = self.adjoints[-1]: g + adj) # override final adjoint manually
+               actor_loss = actor_loss + (self.adjoints[-1].detach() * self.state_buf[-1]).sum() # override final adjoint manually
 
             # actor update
             actor_loss.backward()
