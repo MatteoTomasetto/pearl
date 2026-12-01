@@ -205,6 +205,10 @@ class PEARL:
             self.actor_optimizer.zero_grad()
             actor_loss = self.compute_actor_loss()
 
+            # logging
+            if self.track:
+                self.experiment_manager.log_metrics(metrics={'actor_loss': actor_loss}, step=self.step_count)
+
             # compute adjoints
             self.compute_adjoints()
 
@@ -217,22 +221,20 @@ class PEARL:
             if self.grad_clip:
                 torch.nn.utils.clip_grad_norm_(self.actor.parameters(), self.max_grad_norm)
             self.actor_optimizer.step()
-
-            try:
+           
+            if hasattr(self.env, "_env"):
                 self.env._env.detach()
-            except:
-                pass
 
             # online adjoint net update
             adjoint_net_loss = self.update_adjoint_net()
 
+            # logging
+            if self.track:
+                self.experiment_manager.log_metrics(metrics={'adjoint_net_loss': adjoint_net_loss}, step=self.step_count)
+                
             # target adjoint net update
             self.update_target_adjoint_net()
 
-            # logging
-            if self.track:
-                self.experiment_manager.log_metrics(metrics={'adjoint_net_loss': adjoint_net_loss, 'actor_loss': actor_loss}, step=self.step_count)
-                
             self.state_buf = []
             self.param_buf = []
             self.gammas = []
