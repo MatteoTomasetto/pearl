@@ -252,6 +252,7 @@ class PEARL:
         # final evaluation
         self.eval()
 
+    @torch.no_grad()
     def eval(self):
         # evaluation rollouts
         for i in range(self.evaluations):
