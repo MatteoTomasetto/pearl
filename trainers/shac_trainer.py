@@ -165,6 +165,7 @@ class SHAC:
                 if self.save_model and (self.episode_count % self.save_intervals == 0):
                     save_path = self.experiment_manager.get_model_path(filename=f"episode_{self.episode_count}")
                     self.actor.save(save_path)
+                    self.target_critic.save(save_path)
 
                 self.episode_reward = 0
                 self.episode_len = 0    
@@ -237,7 +238,8 @@ class SHAC:
         if self.save_model:
             save_path = self.experiment_manager.get_model_path(filename="last")
             self.actor.save(save_path)
-
+            self.target_critic.save(save_path)
+        
         # final evaluation
         self.eval()
 
